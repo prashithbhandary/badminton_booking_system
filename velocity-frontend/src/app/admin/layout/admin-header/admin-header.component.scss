@@ -1,0 +1,115 @@
+// Minimal custom CSS - rely on Bootstrap
+.admin-header {
+  position: sticky;
+  top: 0;
+  background-color: white;
+  overflow: visible !important; // Critical: allow dropdowns to overflow
+  
+  @media (min-width: 769px) {
+    z-index: 1020; // Below sidebar on desktop
+  }
+  
+  @media (max-width: 768px) {
+    z-index: 1030; // Above content but below sidebar overlay
+  }
+  
+  .container-fluid {
+    overflow: visible !important;
+  }
+  
+  .row {
+    overflow: visible !important;
+  }
+}
+
+// Hamburger menu button
+.hamburger-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #212529;
+  border-radius: 8px;
+  background-color: #212529;
+  color: white;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  
+  i {
+    font-size: 1.5rem;
+    line-height: 1;
+    font-weight: bold;
+  }
+  
+  &:hover {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+  }
+  
+  &:active {
+    background-color: #0a58ca;
+    border-color: #0a58ca;
+    transform: scale(0.95);
+  }
+  
+  &:focus {
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.5);
+    outline: none;
+  }
+}
+
+// Notification button
+.notification-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dee2e6;
+  border-radius: 50%;
+  background-color: #f8f9fa;
+  color: #212529;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  position: relative;
+  
+  i {
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  
+  &:hover {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+    
+    .badge {
+      transform: scale(1.1);
+    }
+  }
+  
+  &:active {
+    background-color: #0a58ca;
+    transform: scale(0.95);
+  }
+  
+  &:focus {
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    outline: none;
+  }
+}
+
+// Ensure dropdowns appear above everything
+.dropdown-menu {
+  z-index: 1070 !important; // Above sidebar (1055)
+}
+
+.dropdown-item:hover {
+  padding-left: 1.2rem;
+  transition: padding-left 0.2s;
+}
+

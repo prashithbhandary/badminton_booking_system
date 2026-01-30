@@ -1,0 +1,296 @@
+<div class="social-footer-container p-4">
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-1">
+        <i class="bi bi-share me-2"></i>Social Media & Footer
+      </h2>
+      <p class="text-muted mb-0">Manage social media links, WhatsApp integration, and footer content</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3 text-muted">Loading content...</p>
+  </div>
+
+  <!-- Error Alert -->
+  <div *ngIf="error && !isLoading" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = null"></button>
+  </div>
+
+  <!-- Social Footer Form -->
+  <form *ngIf="!isLoading" [formGroup]="socialFooterForm" (ngSubmit)="onSubmit()">
+    
+    <!-- Social Media Links Card -->
+    <div class="card mb-4">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+          <i class="bi bi-share-fill me-2"></i>Social Media Links
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info mb-3">
+          <i class="bi bi-info-circle me-2"></i>
+          <small>Enter full URLs for social media profiles. Leave empty to hide icons on the website.</small>
+        </div>
+        <div class="row g-3">
+          <!-- Facebook -->
+          <div class="col-md-6">
+            <label for="facebookUrl" class="form-label">
+              <i class="bi bi-facebook text-primary me-2"></i>Facebook URL
+            </label>
+            <input 
+              type="url" 
+              class="form-control" 
+              id="facebookUrl" 
+              formControlName="facebookUrl"
+              placeholder="https://facebook.com/yourpage"
+              [class.is-invalid]="socialFooterForm.get('facebookUrl')?.invalid && socialFooterForm.get('facebookUrl')?.touched">
+            <div class="invalid-feedback" *ngIf="socialFooterForm.get('facebookUrl')?.errors?.['pattern']">
+              Invalid URL format. Must start with http:// or https://
+            </div>
+          </div>
+
+          <!-- Instagram -->
+          <div class="col-md-6">
+            <label for="instagramUrl" class="form-label">
+              <i class="bi bi-instagram text-danger me-2"></i>Instagram URL
+            </label>
+            <input 
+              type="url" 
+              class="form-control" 
+              id="instagramUrl" 
+              formControlName="instagramUrl"
+              placeholder="https://instagram.com/yourprofile"
+              [class.is-invalid]="socialFooterForm.get('instagramUrl')?.invalid && socialFooterForm.get('instagramUrl')?.touched">
+            <div class="invalid-feedback" *ngIf="socialFooterForm.get('instagramUrl')?.errors?.['pattern']">
+              Invalid URL format. Must start with http:// or https://
+            </div>
+          </div>
+
+          <!-- Twitter/X -->
+          <div class="col-md-6">
+            <label for="twitterUrl" class="form-label">
+              <i class="bi bi-twitter-x me-2"></i>Twitter/X URL
+            </label>
+            <input 
+              type="url" 
+              class="form-control" 
+              id="twitterUrl" 
+              formControlName="twitterUrl"
+              placeholder="https://twitter.com/yourprofile"
+              [class.is-invalid]="socialFooterForm.get('twitterUrl')?.invalid && socialFooterForm.get('twitterUrl')?.touched">
+            <div class="invalid-feedback" *ngIf="socialFooterForm.get('twitterUrl')?.errors?.['pattern']">
+              Invalid URL format. Must start with http:// or https://
+            </div>
+          </div>
+
+          <!-- YouTube -->
+          <div class="col-md-6">
+            <label for="youtubeUrl" class="form-label">
+              <i class="bi bi-youtube text-danger me-2"></i>YouTube URL
+            </label>
+            <input 
+              type="url" 
+              class="form-control" 
+              id="youtubeUrl" 
+              formControlName="youtubeUrl"
+              placeholder="https://youtube.com/@yourchannel"
+              [class.is-invalid]="socialFooterForm.get('youtubeUrl')?.invalid && socialFooterForm.get('youtubeUrl')?.touched">
+            <div class="invalid-feedback" *ngIf="socialFooterForm.get('youtubeUrl')?.errors?.['pattern']">
+              Invalid URL format. Must start with http:// or https://
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WhatsApp Integration Card -->
+    <div class="card mb-4">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">
+          <i class="bi bi-whatsapp me-2"></i>WhatsApp Integration
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <!-- WhatsApp Number -->
+          <div class="col-md-6">
+            <label for="whatsappNumber" class="form-label">WhatsApp Business Number</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-whatsapp"></i></span>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="whatsappNumber" 
+                formControlName="whatsappNumber"
+                placeholder="+919876543210"
+                [class.is-invalid]="socialFooterForm.get('whatsappNumber')?.invalid && socialFooterForm.get('whatsappNumber')?.touched">
+            </div>
+            <small class="text-muted d-block mt-1">Include country code (e.g., +91 for India)</small>
+            <div class="invalid-feedback d-block" *ngIf="socialFooterForm.get('whatsappNumber')?.errors?.['pattern']">
+              Invalid phone number format.
+            </div>
+          </div>
+
+          <!-- WhatsApp Message Template -->
+          <div class="col-md-6">
+            <label for="whatsappMessage" class="form-label">Default Message Template</label>
+            <textarea 
+              class="form-control" 
+              id="whatsappMessage" 
+              formControlName="whatsappMessage"
+              rows="3"
+              placeholder="Hello! I would like to book a badminton court..."
+              [class.is-invalid]="socialFooterForm.get('whatsappMessage')?.invalid && socialFooterForm.get('whatsappMessage')?.touched"></textarea>
+            <small class="text-muted d-block mt-1">Pre-filled message when users click WhatsApp button</small>
+          </div>
+
+          <!-- WhatsApp Preview -->
+          <div class="col-12" *ngIf="socialFooterForm.get('whatsappNumber')?.value">
+            <div class="whatsapp-preview">
+              <strong class="d-block mb-2">
+                <i class="bi bi-eye me-2"></i>Preview:
+              </strong>
+              <a 
+                [href]="generateWhatsAppPreviewLink()" 
+                target="_blank" 
+                class="btn btn-success">
+                <i class="bi bi-whatsapp me-2"></i>Test WhatsApp Link
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Content Card -->
+    <div class="card mb-4">
+      <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">
+          <i class="bi bi-layout-text-sidebar-reverse me-2"></i>Footer Content
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <!-- Company Name -->
+          <div class="col-md-6">
+            <label for="companyName" class="form-label">
+              Company Name <span class="text-danger">*</span>
+            </label>
+            <input 
+              type="text" 
+              class="form-control" 
+              id="companyName" 
+              formControlName="companyName"
+              placeholder="Velocity Badminton Court"
+              [class.is-invalid]="socialFooterForm.get('companyName')?.invalid && socialFooterForm.get('companyName')?.touched">
+            <div class="invalid-feedback">Company name is required (max 100 characters).</div>
+          </div>
+
+          <!-- Company Tagline -->
+          <div class="col-md-6">
+            <label for="companyTagline" class="form-label">Company Tagline</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              id="companyTagline" 
+              formControlName="companyTagline"
+              placeholder="Your Game, Our Passion">
+            <small class="text-muted d-block mt-1">Short phrase displayed under company name</small>
+          </div>
+
+          <!-- Copyright Text -->
+          <div class="col-12">
+            <label for="copyrightText" class="form-label">
+              Copyright Text <span class="text-danger">*</span>
+            </label>
+            <input 
+              type="text" 
+              class="form-control" 
+              id="copyrightText" 
+              formControlName="copyrightText"
+              placeholder="© 2024 Velocity Badminton Court. All rights reserved."
+              [class.is-invalid]="socialFooterForm.get('copyrightText')?.invalid && socialFooterForm.get('copyrightText')?.touched">
+            <div class="invalid-feedback">Copyright text is required (max 200 characters).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final CTA Card -->
+    <div class="card mb-4">
+      <div class="card-header bg-warning">
+        <h5 class="mb-0">
+          <i class="bi bi-megaphone me-2"></i>Final Call-to-Action (Homepage)
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-warning mb-3">
+          <i class="bi bi-info-circle me-2"></i>
+          <small>This section appears at the bottom of the homepage to encourage bookings.</small>
+        </div>
+        <div class="row g-3">
+          <!-- CTA Title -->
+          <div class="col-md-4">
+            <label for="ctaTitle" class="form-label">CTA Title</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              id="ctaTitle" 
+              formControlName="ctaTitle"
+              placeholder="Ready to Play?">
+          </div>
+
+          <!-- CTA Subtitle -->
+          <div class="col-md-4">
+            <label for="ctaSubtitle" class="form-label">CTA Subtitle</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              id="ctaSubtitle" 
+              formControlName="ctaSubtitle"
+              placeholder="Book your court now and start playing!">
+          </div>
+
+          <!-- CTA Button Text -->
+          <div class="col-md-4">
+            <label for="ctaButton" class="form-label">Button Text</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              id="ctaButton" 
+              formControlName="ctaButton"
+              placeholder="Book Now">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex gap-3 justify-content-end">
+      <button 
+        type="button" 
+        class="btn btn-secondary"
+        (click)="onReset()"
+        [disabled]="isSaving">
+        <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+      </button>
+      <button 
+        type="submit" 
+        class="btn btn-primary"
+        [disabled]="isSaving || socialFooterForm.invalid">
+        <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-2"></span>
+        <i *ngIf="!isSaving" class="bi bi-save me-2"></i>
+        {{ isSaving ? 'Saving...' : 'Save All Changes' }}
+      </button>
+    </div>
+  </form>
+</div>
+

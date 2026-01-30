@@ -1,0 +1,53 @@
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  overflow-x: hidden; // Prevent horizontal scroll
+}
+
+.sidebar-wrapper {
+  flex-shrink: 0;
+
+  @media (min-width: 769px) {
+    width: 260px;
+    height: 100vh;
+    position: relative;
+  }
+  
+  @media (max-width: 768px) {
+    width: 0;
+    height: 0;
+    position: relative; // Don't interfere with sidebar's fixed positioning
+  }
+}
+
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1040; // Below sidebar (1055) but above header (1030)
+
+  @media (min-width: 769px) {
+    display: none;
+  }
+}
+
+.content-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-width: 0; // Important: allows flex child to shrink
+  overflow-x: hidden; // Prevent horizontal scroll
+  position: relative; // Positioning context for header
+}
+
+.main-content {
+  flex: 1;
+  background-color: #f8f9fa;
+  overflow-x: hidden; // Prevent horizontal scroll
+}
+

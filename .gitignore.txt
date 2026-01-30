@@ -1,0 +1,34 @@
+# =====================
+# .NET / Visual Studio
+# =====================
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# =====================
+# ASP.NET Core
+# =====================
+appsettings.Development.json
+
+# =====================
+# Angular / Node
+# =====================
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-error.log*
+
+# =====================
+# OS
+# =====================
+Thumbs.db
+.DS_Store

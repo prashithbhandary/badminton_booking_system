@@ -1,0 +1,264 @@
+<div class="gallery-container p-4">
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-1">
+        <i class="bi bi-images me-2"></i>Gallery Management
+      </h2>
+      <p class="text-muted mb-0">Upload and manage images across your website</p>
+    </div>
+    <button 
+      *ngIf="!isAddMode"
+      class="btn btn-primary"
+      (click)="onAddNew()">
+      <i class="bi bi-plus-circle me-2"></i>Add New Image
+    </button>
+  </div>
+
+  <!-- Error Alert -->
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = null"></button>
+  </div>
+
+  <!-- Image Type Filters -->
+  <div class="filters-section mb-4">
+    <div class="d-flex flex-wrap gap-2">
+      <button 
+        class="filter-btn"
+        [class.active]="selectedImageType === 'ALL'"
+        (click)="onFilterChange('ALL')">
+        <i class="bi bi-grid-3x3-gap me-2"></i>
+        All Images ({{ images.length }})
+      </button>
+      <button 
+        *ngFor="let type of imageTypes"
+        class="filter-btn"
+        [class.active]="selectedImageType === type.value"
+        [style.--btn-color]="type.color"
+        (click)="onFilterChange(type.value)">
+        <i [class]="type.icon + ' me-2'"></i>
+        {{ type.label }} ({{ getImageCount(type.value) }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Add/Edit Form -->
+  <div *ngIf="isAddMode" class="card form-card mb-4">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">
+        <i [class]="editingImageId ? 'bi bi-pencil-square' : 'bi bi-plus-circle'" class="me-2"></i>
+        {{ editingImageId ? 'Edit Image' : 'Add New Image' }}
+      </h5>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="imageForm" (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+          <!-- Image Upload -->
+          <div class="col-12">
+            <label class="form-label">
+              Image File <span class="text-danger">*</span>
+            </label>
+            <app-image-upload
+              [previewUrl]="previewUrl"
+              [accept]="'image/*'"
+              [maxSizeMB]="5"
+              [placeholder]="'Click to select an image'"
+              [uploadButtonText]="'Choose Image File'"
+              [hint]="'Max size: 5MB. Formats: JPG, PNG, GIF, WebP'"
+              [disabled]="isUploading"
+              (fileSelected)="onFileSelected($event)"
+              (fileRemoved)="onFileRemoved()">
+            </app-image-upload>
+            <small class="text-muted d-block mt-2">
+              <i class="bi bi-info-circle me-1"></i>
+              {{ editingImageId ? 'Select a new file to replace the existing image, or leave empty to keep the current one.' : 'Image will be stored in the project folder and served from our server.' }}
+            </small>
+          </div>
+
+          <!-- Image Type -->
+          <div class="col-md-6">
+            <label for="imageType" class="form-label">
+              Image Type <span class="text-danger">*</span>
+            </label>
+            <select 
+              class="form-select" 
+              id="imageType" 
+              formControlName="imageType"
+              [class.is-invalid]="imageForm.get('imageType')?.invalid && imageForm.get('imageType')?.touched">
+              <option *ngFor="let type of imageTypes" [value]="type.value">
+                {{ type.label }}
+              </option>
+            </select>
+            <div class="invalid-feedback">Image type is required.</div>
+          </div>
+
+          <!-- Alt Text -->
+          <div class="col-md-8">
+            <label for="altText" class="form-label">
+              Alt Text (SEO) <span class="text-danger">*</span>
+            </label>
+            <input 
+              type="text" 
+              class="form-control" 
+              id="altText" 
+              formControlName="altText"
+              placeholder="Descriptive text for accessibility and SEO"
+              [class.is-invalid]="imageForm.get('altText')?.invalid && imageForm.get('altText')?.touched">
+            <div class="invalid-feedback">
+              Alt text is required (max 200 characters).
+            </div>
+          </div>
+
+          <!-- Display Order -->
+          <div class="col-md-2">
+            <label for="displayOrder" class="form-label">
+              Order <span class="text-danger">*</span>
+            </label>
+            <input 
+              type="number" 
+              class="form-control" 
+              id="displayOrder" 
+              formControlName="displayOrder"
+              min="1"
+              [class.is-invalid]="imageForm.get('displayOrder')?.invalid && imageForm.get('displayOrder')?.touched">
+            <div class="invalid-feedback">Order is required (min 1).</div>
+          </div>
+
+          <!-- Is Active -->
+          <div class="col-md-2">
+            <label for="isActive" class="form-label d-block">Status</label>
+            <div class="form-check form-switch">
+              <input 
+                class="form-check-input" 
+                type="checkbox" 
+                id="isActive" 
+                formControlName="isActive">
+              <label class="form-check-label" for="isActive">
+                {{ imageForm.get('isActive')?.value ? 'Active' : 'Inactive' }}
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="d-flex gap-3 justify-content-end mt-4">
+          <button 
+            type="button" 
+            class="btn btn-secondary"
+            (click)="onCancel()"
+            [disabled]="isSaving">
+            <i class="bi bi-x-circle me-2"></i>Cancel
+          </button>
+          <button 
+            type="submit" 
+            class="btn btn-success"
+            [disabled]="isUploading || imageForm.invalid || (!editingImageId && !selectedFile)">
+            <span *ngIf="isUploading" class="spinner-border spinner-border-sm me-2"></span>
+            <i *ngIf="!isUploading" [class]="editingImageId ? 'bi bi-check-circle' : 'bi bi-upload'" class="me-2"></i>
+            {{ isUploading ? 'Uploading...' : editingImageId ? 'Update Image' : 'Upload Image' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3 text-muted">Loading gallery images...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && filteredImages.length === 0" class="empty-state text-center py-5">
+    <i class="bi bi-images display-1 text-muted mb-3"></i>
+    <h4 class="text-muted">No images found</h4>
+    <p class="text-muted">{{ selectedImageType === 'ALL' ? 'Start by adding your first image' : 'No images in this category yet' }}</p>
+    <button 
+      class="btn btn-primary mt-3"
+      (click)="onAddNew()">
+      <i class="bi bi-plus-circle me-2"></i>Add New Image
+    </button>
+  </div>
+
+  <!-- Image Grid -->
+  <div *ngIf="!isLoading && filteredImages.length > 0" class="image-grid">
+    <div *ngFor="let image of filteredImages" class="image-card">
+      <div class="card h-100">
+        <!-- Image -->
+        <div class="image-wrapper">
+          <img 
+            [src]="image.imageUrl" 
+            [alt]="image.altText"
+            class="card-img-top"
+            (error)="onImageError($event)">
+          <div class="image-overlay">
+            <button 
+              class="btn btn-sm btn-light"
+              (click)="onEdit(image)"
+              title="Edit">
+              <i class="bi bi-pencil-square"></i>
+            </button>
+            <button 
+              class="btn btn-sm btn-danger"
+              (click)="onDelete(image.imageId)"
+              title="Delete">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+          <!-- Status Badge -->
+          <span 
+            class="badge position-absolute top-0 end-0 m-2"
+            [class.bg-success]="image.isActive"
+            [class.bg-secondary]="!image.isActive">
+            {{ image.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span 
+              class="badge type-badge"
+              [style.background-color]="getTypeInfo(image.imageType).color">
+              <i [class]="getTypeInfo(image.imageType).icon + ' me-1'"></i>
+              {{ getTypeInfo(image.imageType).label }}
+            </span>
+            <span class="badge bg-light text-dark">
+              Order: {{ image.displayOrder }}
+            </span>
+          </div>
+          <p class="card-text text-muted small mb-2">
+            <i class="bi bi-tag me-1"></i>{{ image.altText }}
+          </p>
+          <p class="card-text text-muted small mb-0">
+            <i class="bi bi-calendar3 me-1"></i>{{ image.uploadedAt | date: 'MMM d, yyyy' }}
+          </p>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="card-footer bg-transparent border-top-0">
+          <div class="d-flex gap-2">
+            <button 
+              class="btn btn-sm btn-outline-primary flex-grow-1"
+              (click)="onEdit(image)">
+              <i class="bi bi-pencil me-1"></i>Edit
+            </button>
+            <button 
+              class="btn btn-sm"
+              [class.btn-outline-success]="!image.isActive"
+              [class.btn-outline-warning]="image.isActive"
+              (click)="onToggleStatus(image.imageId)"
+              title="{{ image.isActive ? 'Deactivate' : 'Activate' }}">
+              <i [class]="image.isActive ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

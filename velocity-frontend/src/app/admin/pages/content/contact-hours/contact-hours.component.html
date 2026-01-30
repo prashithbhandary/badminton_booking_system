@@ -1,0 +1,353 @@
+<div class="contact-hours-container p-4">
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-1">
+        <i class="bi bi-geo-alt me-2"></i>Contact & Operating Hours
+      </h2>
+      <p class="text-muted mb-0">Manage contact information and business hours</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3 text-muted">Loading contact information...</p>
+  </div>
+
+  <!-- Error Alert -->
+  <div *ngIf="error && !isLoading" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = null"></button>
+  </div>
+
+  <!-- Contact Form -->
+  <form *ngIf="!isLoading" [formGroup]="contactForm" (ngSubmit)="onSubmit()">
+    <!-- Contact Information Card -->
+    <div class="card mb-4">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+          <i class="bi bi-telephone me-2"></i>Contact Information
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <!-- Phone -->
+          <div class="col-md-6">
+            <label for="phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-telephone-fill"></i></span>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="phone" 
+                formControlName="phone"
+                placeholder="+91 98765 43210"
+                [class.is-invalid]="contactForm.get('phone')?.invalid && contactForm.get('phone')?.touched">
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="contactForm.get('phone')?.invalid && contactForm.get('phone')?.touched">
+              <span *ngIf="contactForm.get('phone')?.errors?.['required']">Phone number is required.</span>
+              <span *ngIf="contactForm.get('phone')?.errors?.['pattern']">Invalid phone number format.</span>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="col-md-6">
+            <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+              <input 
+                type="email" 
+                class="form-control" 
+                id="email" 
+                formControlName="email"
+                placeholder="info&#64;velocitybadminton.com"
+                [class.is-invalid]="contactForm.get('email')?.invalid && contactForm.get('email')?.touched">
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="contactForm.get('email')?.invalid && contactForm.get('email')?.touched">
+              <span *ngIf="contactForm.get('email')?.errors?.['required']">Email is required.</span>
+              <span *ngIf="contactForm.get('email')?.errors?.['email']">Invalid email format.</span>
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div class="col-12">
+            <label for="address" class="form-label">Full Address <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-geo-alt-fill"></i></span>
+              <textarea 
+                class="form-control" 
+                id="address" 
+                formControlName="address"
+                rows="3"
+                placeholder="123 Main Street, City, State - 560001"
+                [class.is-invalid]="contactForm.get('address')?.invalid && contactForm.get('address')?.touched"></textarea>
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="contactForm.get('address')?.invalid && contactForm.get('address')?.touched">
+              Address is required (max 500 characters).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map Information Card -->
+    <div class="card mb-4">
+      <div class="card-header bg-info text-white">
+        <h5 class="mb-0">
+          <i class="bi bi-map me-2"></i>Map Configuration
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info mb-3">
+          <i class="bi bi-info-circle me-2"></i>
+          <small>Add coordinates and embed URL for MapmyIndia maps integration on the contact page.</small>
+        </div>
+        <div class="row g-3">
+          <!-- Map Latitude -->
+          <div class="col-md-6">
+            <label for="mapLat" class="form-label">Latitude</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-geo"></i></span>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="mapLat" 
+                formControlName="mapLat"
+                placeholder="12.9716"
+                [class.is-invalid]="contactForm.get('mapLat')?.invalid && contactForm.get('mapLat')?.touched">
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="contactForm.get('mapLat')?.invalid && contactForm.get('mapLat')?.touched">
+              Invalid latitude format (-90 to 90).
+            </div>
+          </div>
+
+          <!-- Map Longitude -->
+          <div class="col-md-6">
+            <label for="mapLng" class="form-label">Longitude</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-geo"></i></span>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="mapLng" 
+                formControlName="mapLng"
+                placeholder="77.5946"
+                [class.is-invalid]="contactForm.get('mapLng')?.invalid && contactForm.get('mapLng')?.touched">
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="contactForm.get('mapLng')?.invalid && contactForm.get('mapLng')?.touched">
+              Invalid longitude format (-180 to 180).
+            </div>
+          </div>
+
+          <!-- Map Location Picker -->
+          <div class="col-12">
+            <label class="form-label">Select Location on Map</label>
+            <div class="d-flex gap-2 mb-3">
+              <button 
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="toggleMapPicker()">
+                <i class="bi bi-map me-1"></i>
+                {{ showMapPicker ? 'Hide' : 'Show' }} Map Picker
+              </button>
+              <button 
+                type="button"
+                class="btn btn-outline-success btn-sm"
+                (click)="useCurrentLocation()"
+                [disabled]="!showMapPicker || !mapInitialized">
+                <i class="bi bi-geo-alt-fill me-1"></i>Use Current Location
+              </button>
+            </div>
+
+            <!-- Embedded Map Picker -->
+            <div *ngIf="showMapPicker" class="mb-3">
+              <div class="alert alert-info mb-2">
+                <small>
+                  <strong>How to use:</strong><br>
+                  • Search for a location using the search box below<br>
+                  • Or click anywhere on the map to select a location<br>
+                  • You can drag the marker to fine-tune the position<br>
+                  • Coordinates will be automatically populated in the fields above
+                </small>
+              </div>
+              
+              <!-- Error Message -->
+              <div *ngIf="mapError" class="alert alert-danger mb-3">
+                <strong>⚠️ MapmyIndia Error:</strong>
+                <pre class="mb-0 mt-2" style="white-space: pre-wrap; font-size: 0.875rem;">{{ mapError }}</pre>
+                <div class="mt-2">
+                  <strong>Troubleshooting Steps:</strong>
+                  <ol class="mb-0 mt-2" style="padding-left: 1.25rem;">
+                    <li>Verify API key is correct in <code>environment.ts</code></li>
+                    <li>Sign up and get your API key from <a href="https://www.mapmyindia.com/api/" target="_blank">MapmyIndia Developer Portal</a></li>
+                    <li>Ensure your API key is activated in <a href="https://developer.mappls.com/" target="_blank">MapmyIndia Developer Dashboard</a></li>
+                    <li>Check your internet connection</li>
+                    <li>Verify you have available API calls (Free tier: 2,500 calls/day)</li>
+                  </ol>
+                </div>
+              </div>
+
+              <!-- Loading Indicator -->
+              <div *ngIf="mapLoading && !mapInitialized" class="alert alert-info mb-3">
+                <div class="d-flex align-items-center">
+                  <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                  <span>Loading MapmyIndia Maps...</span>
+                </div>
+              </div>
+
+              <!-- Search Input -->
+              <div class="mb-2">
+                <label for="mapSearch" class="form-label">Search Location</label>
+                <div class="position-relative">
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input
+                      #searchInput
+                      type="text"
+                      id="mapSearch"
+                      class="form-control"
+                      placeholder="Search for a location or address in India..."
+                      autocomplete="off"
+                      [disabled]="!mapInitialized"
+                      [(ngModel)]="searchQuery"
+                      [ngModelOptions]="{standalone: true}"
+                      (input)="searchLocation(searchQuery)"
+                      (keyup.enter)="searchLocation(searchQuery)">
+                  </div>
+                  <!-- Search Results Dropdown -->
+                  <div *ngIf="searchResults.length > 0" class="list-group position-absolute w-100" style="z-index: 1000; max-height: 300px; overflow-y: auto; margin-top: 4px;">
+                    <button
+                      *ngFor="let result of searchResults"
+                      type="button"
+                      class="list-group-item list-group-item-action text-start"
+                      (click)="selectSearchResult(result)">
+                      <div class="fw-bold">{{ result.placeName || result.address }}</div>
+                      <small class="text-muted" *ngIf="result.address && result.placeName">{{ result.address }}</small>
+                      <small class="text-muted d-block" *ngIf="result.distance">Distance: {{ result.distance }} km</small>
+                    </button>
+                  </div>
+                </div>
+                <small class="text-muted">Search for Indian locations using MapmyIndia Place Search API</small>
+              </div>
+
+              <!-- Map Container -->
+              <div 
+                id="mapContainer"
+                #mapContainer
+                style="width: 100%; height: 400px; border: 2px solid #dee2e6; border-radius: 0.375rem; overflow: hidden;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Map Embed URL -->
+          <div class="col-12">
+            <label for="mapEmbedUrl" class="form-label">Map Embed URL (Alternative)</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
+              <input 
+                type="url" 
+                class="form-control" 
+                id="mapEmbedUrl" 
+                formControlName="mapEmbedUrl"
+                placeholder="https://www.openstreetmap.org/export/embed.html?...">
+            </div>
+            <small class="text-muted d-block mt-1">
+              Optional: Provide a custom map embed URL if you prefer using embed URL over coordinates. Coordinates above will be used if this is empty.
+            </small>
+          </div>
+
+          <!-- Map Preview -->
+          <div class="col-12" *ngIf="contactForm.get('mapLat')?.value && contactForm.get('mapLng')?.value">
+            <label class="form-label">Map Preview</label>
+            <div class="ratio ratio-16x9 border rounded">
+              <iframe
+                [src]="getMapIframeUrl()"
+                width="100%"
+                height="100%"
+                style="border:0;"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+              </iframe>
+            </div>
+            <small class="text-muted d-block mt-1">
+              Preview of the map that will be displayed on the contact page
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Operating Hours Card -->
+    <div class="card mb-4">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">
+          <i class="bi bi-clock me-2"></i>Operating Hours
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <!-- Weekday Hours -->
+          <div class="col-md-6">
+            <label for="hoursWeekday" class="form-label">Weekday Hours <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-clock-fill"></i></span>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="hoursWeekday" 
+                formControlName="hoursWeekday"
+                placeholder="Monday - Friday: 6:00 AM - 10:00 PM"
+                [class.is-invalid]="contactForm.get('hoursWeekday')?.invalid && contactForm.get('hoursWeekday')?.touched">
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="contactForm.get('hoursWeekday')?.invalid && contactForm.get('hoursWeekday')?.touched">
+              Weekday hours are required (max 100 characters).
+            </div>
+          </div>
+
+          <!-- Weekend Hours -->
+          <div class="col-md-6">
+            <label for="hoursWeekend" class="form-label">Weekend Hours <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-clock-fill"></i></span>
+              <input 
+                type="text" 
+                class="form-control" 
+                id="hoursWeekend" 
+                formControlName="hoursWeekend"
+                placeholder="Saturday - Sunday: 7:00 AM - 9:00 PM"
+                [class.is-invalid]="contactForm.get('hoursWeekend')?.invalid && contactForm.get('hoursWeekend')?.touched">
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="contactForm.get('hoursWeekend')?.invalid && contactForm.get('hoursWeekend')?.touched">
+              Weekend hours are required (max 100 characters).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex gap-3 justify-content-end">
+      <button 
+        type="button" 
+        class="btn btn-secondary"
+        (click)="onReset()"
+        [disabled]="isSaving">
+        <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+      </button>
+      <button 
+        type="submit" 
+        class="btn btn-primary"
+        [disabled]="isSaving || contactForm.invalid">
+        <span *ngIf="isSaving" class="spinner-border spinner-border-sm me-2"></span>
+        <i *ngIf="!isSaving" class="bi bi-save me-2"></i>
+        {{ isSaving ? 'Saving...' : 'Save Changes' }}
+      </button>
+    </div>
+  </form>
+</div>
+

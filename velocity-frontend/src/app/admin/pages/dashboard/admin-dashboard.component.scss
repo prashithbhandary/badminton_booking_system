@@ -1,0 +1,16 @@
+// Use Bootstrap defaults - minimal custom CSS
+.card:hover {
+  transform: translateY(-2px);
+  transition: transform 0.2s;
+}
+
+.table {
+  font-size: 0.875rem;
+}
+
+.table thead th {
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+

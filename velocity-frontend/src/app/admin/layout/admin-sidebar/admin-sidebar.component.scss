@@ -1,0 +1,127 @@
+.sidebar {
+  width: 260px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: transform 0.3s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  background: white;
+
+  @media (min-width: 769px) {
+    // Desktop: always visible, static position
+    position: sticky;
+    transform: translateX(0);
+    z-index: 1;
+  }
+
+  @media (max-width: 768px) {
+    // Mobile: hidden by default
+    transform: translateX(-100%);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+    z-index: 1055; // Above overlay (1045) and header (1030)
+    position: fixed !important;
+  }
+}
+
+.sidebar.show {
+  // Mobile: visible when opened
+  transform: translateX(0) !important;
+}
+
+.sidebar-brand {
+  h4 {
+    font-size: 1.25rem;
+  }
+}
+
+.sidebar-nav {
+  flex: 1;
+  
+  .nav-link {
+    color: #6c757d;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+
+    &:hover {
+      background-color: #f8f9fa;
+      color: #0d6efd;
+    }
+
+    &.active {
+      background-color: #e7f1ff;
+      color: #0d6efd;
+      border-left-color: #0d6efd;
+
+      i {
+        color: #0d6efd;
+      }
+    }
+
+    i {
+      color: #adb5bd;
+      transition: color 0.2s;
+    }
+  }
+
+  .submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-in-out;
+    background-color: #f8f9fa;
+
+    &.show {
+      max-height: 500px;
+    }
+
+    .nav-link {
+      font-size: 0.85rem;
+      padding-left: 3.5rem !important;
+      border-left: none;
+
+      &:hover {
+        background-color: #e9ecef;
+      }
+
+      &.active {
+        background-color: #dee2e6;
+      }
+    }
+  }
+}
+
+.rotate-180 {
+  transform: rotate(180deg);
+}
+
+.transition-transform {
+  transition: transform 0.3s ease;
+}
+
+.sidebar-footer {
+  padding: 1rem;
+}
+
+// Scrollbar styling
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: #cbd5e0;
+  border-radius: 3px;
+
+  &:hover {
+    background: #a0aec0;
+  }
+}
+

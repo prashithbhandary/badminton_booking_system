@@ -1,0 +1,42 @@
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <div class="sidebar-wrapper">
+    <app-admin-sidebar [isOpen]="sidebarOpen"></app-admin-sidebar>
+  </div>
+
+  <!-- Mobile Overlay -->
+  <div class="sidebar-overlay" 
+       *ngIf="sidebarOpen" 
+       (click)="closeSidebar()">
+  </div>
+
+  <!-- Main Content Area -->
+  <div class="content-wrapper">
+    <!-- Header -->
+    <app-admin-header (toggleSidebar)="toggleSidebar()"></app-admin-header>
+
+    <!-- Page Content -->
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+
+    <!-- Footer -->
+    <footer class="content-footer bg-light border-top py-3">
+      <div class="container-fluid">
+        <div class="row align-items-center">
+          <div class="col-md-6 text-center text-md-start mb-2 mb-md-0">
+            <small class="text-muted">
+              © {{ currentYear }} Velocity Badminton Arena. All rights reserved.
+            </small>
+          </div>
+          <div class="col-md-6 text-center text-md-end">
+            <small class="text-muted">
+              Version 1.0.0
+            </small>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+

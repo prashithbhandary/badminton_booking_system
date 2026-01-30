@@ -1,0 +1,67 @@
+<div class="sidebar bg-white border-end h-100" [class.show]="isOpen">
+  <!-- Sidebar Brand -->
+  <div class="sidebar-brand border-bottom px-4 py-3">
+    <h4 class="mb-0 fw-bold text-primary">
+      <i class="bi bi-lightning-charge-fill me-2"></i>Velocity
+    </h4>
+    <small class="text-muted">Admin Panel</small>
+  </div>
+
+  <!-- Navigation Menu -->
+  <nav class="sidebar-nav py-3">
+    <ul class="nav flex-column">
+      <li class="nav-item" *ngFor="let item of filteredNavItems">
+        
+        <!-- Main Nav Item (Without Children) -->
+        <a *ngIf="!item.children" 
+           [routerLink]="item.route" 
+           routerLinkActive="active"
+           class="nav-link d-flex align-items-center px-4 py-2">
+          <i class="bi {{ item.icon }} me-3 fs-5"></i>
+          <span class="flex-grow-1">{{ item.label }}</span>
+          <span *ngIf="item.badge" 
+                class="badge {{ item.badgeClass || 'bg-danger' }} rounded-pill">
+            {{ item.badge }}
+          </span>
+        </a>
+
+        <!-- Nav Item With Children (Expandable) -->
+        <div *ngIf="item.children">
+          <a href="javascript:void(0)" 
+             (click)="toggleExpand(item.label)"
+             class="nav-link d-flex align-items-center px-4 py-2"
+             [class.active]="isExpanded(item.label)">
+            <i class="bi {{ item.icon }} me-3 fs-5"></i>
+            <span class="flex-grow-1">{{ item.label }}</span>
+            <i class="bi bi-chevron-down transition-transform"
+               [class.rotate-180]="isExpanded(item.label)"></i>
+          </a>
+
+          <!-- Submenu -->
+          <div class="submenu" [class.show]="isExpanded(item.label)">
+            <ul class="nav flex-column">
+              <li class="nav-item" *ngFor="let child of item.children">
+                <a [routerLink]="child.route" 
+                   routerLinkActive="active"
+                   class="nav-link d-flex align-items-center ps-5 py-2">
+                  <i class="bi {{ child.icon }} me-2"></i>
+                  <span>{{ child.label }}</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Sidebar Footer -->
+  <div class="sidebar-footer border-top mt-auto p-3">
+    <div class="d-flex align-items-center text-muted small">
+      <i class="bi bi-shield-check me-2"></i>
+      <span>System Status: <span class="text-success fw-semibold">Online</span></span>
+    </div>
+  </div>
+</div>
+
